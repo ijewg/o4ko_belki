@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Системное предупреждение</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #0000AA;
+  color: white;
+  font-family: 'Courier New', monospace;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+.hidden { display: none !important; }
+
+/* Экран блокировки */
+#lockScreen h1 {
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+  background: white;
+  color: #0000AA;
+  padding: 10px 30px;
+}
+#lockScreen .warning {
+  border: 2px solid white;
+  padding: 20px;
+  max-width: 500px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  text-align: left;
+}
+.input-box {
+  border: 2px solid white;
+  padding: 20px;
+  max-width: 400px;
+  width: 100%;
+}
+.input-box label {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 1rem;
+}
+#codeInput {
+  width: 100%;
+  padding: 15px;
+  font-size: 1.5rem;
+  text-align: center;
+  letter-spacing: 10px;
+  background: white;
+  border: none;
+  color: black;
+  font-family: inherit;
+}
+#attempts {
+  margin: 15px 0;
+  font-size: 1rem;
+}
+#enterBtn {
+  background: #C0C0C0;
+  color: black;
+  border: 2px outset white;
+  padding: 10px 30px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+#enterBtn:active {
+  border-style: inset;
+}
+#errorMsg {
+  color: #FF5555;
+  margin-top: 15px;
+  font-weight: bold;
+}
+#deviceId {
+  margin-top: 30px;
+  font-size: 0.8rem;
+  color: #AAAAAA;
+}
+
+/* Экран "вас заметили" */
+#caughtScreen {
+  background: #0a0a0a;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+#caughtScreen .matrix {
+  position: absolute;
+  inset: 0;
+  opacity: 0.3;
+  font-size: 14px;
+  color: #0f0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#caughtScreen .eye {
+  font-size: 5rem;
+  margin-bottom: 30px;
+  z-index: 1;
+}
+#caughtScreen h2 {
+  font-size: 2rem;
+  z-index: 1;
+  letter-spacing: 5px;
+}
+
+/* Красный экран */
+#redScreen {
+  background: #AA0000;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#redScreen .skull {
+  font-size: 8rem;
+}
+
+/* Финальный экран */
+#finalScreen {
+  background: #000;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#finalScreen h1 {
+  color: #FF0000;
+  font-size: 2.5rem;
+  text-shadow: 0 0 20px #FF0000;
+  animation: blink 1s infinite;
+  line-height: 1.3;
+}
+#finalScreen p {
+  color: #00FF00;
+  font-size: 1.5rem;
+  margin-top: 40px;
+}
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0.7; }
+}
+
+/* Кнопка Стоп */
+#stopBtn {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: #0066CC;
+  color: white;
+  border: 2px outset #4488FF;
+  padding: 8px 20px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  z-index: 100;
+  font-family: inherit;
+}
+#stopBtn:active { border-style: inset; }
+
+/* Заголовок пранка */
+#prankTitle {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  color: #FF0000;
+  font-size: 0.8rem;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+  z-index: 100;
+}
+</style>
+</head>
+<body>
+
+<div id="prankTitle">когда твой друг вайбкодер ❤️</div>
+<button id="stopBtn" onclick="rickroll()">Стоп</button>
+
+<!-- Экран 1: Блокировка -->
+<div id="lockScreen">
+  <h1>Ваш телефон зашифрован!</h1>
+  <div class="warning">
+    Упс! Вы подверглись масштабной хакерской атаке и теперь Ваш телефон заблокирован, а все файлы на нём зашифрованы хакерской группировкой. Любые действия, связанные с попыткой обмануть систему, нанесут непоправимый вред Вашему телефону и приведут к потере всех файлов без возможности восстановления. У вас есть 10 попыток, чтобы ввести код.
+  </div>
+  <div class="input-box">
+    <label>Введите код разблокировки:</label>
+    <input type="tel" id="codeInput" maxlength="4" inputmode="numeric">
+    <div id="attempts">Осталось попыток: 10</div>
+    <button id="enterBtn" onclick="checkCode()">Enter [Ввод]</button>
+    <div id="errorMsg"></div>
+  </div>
+  <div id="deviceId">Current ID: 42CA40BJ-JEAA-4</div>
+</div>
+
+<!-- Экран 2: Вас заметили -->
+<div id="caughtScreen" class="hidden">
+  <div class="matrix" id="matrixRain"></div>
+  <div class="eye">👁️</div>
+  <h2>ВАС ЗАМЕТИЛИ</h2>
+</div>
+
+<!-- Экран 3: Красный с черепом -->
+<div id="redScreen" class="hidden">
+  <div class="skull">💀</div>
+</div>
+
+<!-- Экран 4: Финал -->
+<div id="finalScreen" class="hidden">
+  <h1>НЕ ВЫЙДЕШЬ С ПОЗОР<br>ОТЪЕБАН ГРУППИРОВКОЙ<br>o4ko_belki</h1>
+  <p>Телефон разблокирован</p>
+</div>
+
+<script>
+let attempts = 10;
+const correctCode = '6565'; // Можешь поменять на свой код
+
+function checkCode() {
+  const input = document.getElementById('codeInput').value;
+  const errorMsg = document.getElementById('errorMsg');
+  const attemptsDiv = document.getElementById('attempts');
+
+  if (input === correctCode) {
+    // Угадал код — показываем финал
+    showFinal();
+    return;
+  }
+
+  attempts--;
+  attemptsDiv.textContent = 'Осталось попыток: ' + attempts;
+  errorMsg.textContent = 'Ошибка! Введённый код не совпадает с ключом разблокировки.';
+
+  if (attempts <= 0) {
+    // Попытки кончились — показываем "вас заметили"
+    showCaught();
+  }
+
+  document.getElementById('codeInput').value = '';
+}
+
+function showCaught() {
+  document.getElementById('lockScreen').classList.add('hidden');
+  document.getElementById('caughtScreen').classList.remove('hidden');
+  startMatrix();
+
+  setTimeout(() => {
+    document.getElementById('caughtScreen').classList.add('hidden');
+    document.getElementById('redScreen').classList.remove('hidden');
+  }, 3000);
+
+  setTimeout(() => {
+    document.getElementById('redScreen').classList.add('hidden');
+    showFinal();
+  }, 5000);
+}
+
+function showFinal() {
+  document.getElementById('lockScreen').classList.add('hidden');
+  document.getElementById('caughtScreen').classList.add('hidden');
+  document.getElementById('redScreen').classList.add('hidden');
+  document.getElementById('finalScreen').classList.remove('hidden');
+}
+
+function rickroll() {
+  window.location.href = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+}
+
+function startMatrix() {
+  const matrix = document.getElementById('matrixRain');
+  const chars = '01АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ';
+  let html = '';
+  for (let i = 0; i < 500; i++) {
+    html += chars[Math.floor(Math.random() * chars.length)] + '<br>';
+  }
+  matrix.innerHTML = html;
+}
+
+// Enter на клавиатуре = кнопка Ввод
+document.getElementById('codeInput').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') checkCode();
+});
+
+// Блокируем выход свайпом (полноэкранный режим)
+document.addEventListener('touchmove', function(e) {
+  e.preventDefault();
+}, { passive: false });
+</script>
+
+</body>
+</html>
